@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal | Shital Venture</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+  <style>
+    .login-wrap {
+      min-height: calc(100vh - 150px);
+      display: grid;
+      place-items: center;
+      padding: 40px 16px;
+    }
+    .login-card {
+      width: min(420px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand-dark), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .login-error {
+      display: none;
+      background: var(--red-soft);
+      color: var(--red);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container">
+      <div class="topbar-left">
+        <span>sales@shitalventure.in</span>
+        <span class="topbar-badge">Admin Portal • Supabase Live DB</span>
+      </div>
+      <div class="topbar-right">
+        <a href="index.html">← Back to Website</a>
+        <a href="order-book.html">Order Book</a>
+        <a href="orders.html">Order Processing</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">SV</div>
+        <div>
+          Shital Venture
+          <span class="brand-sub">Admin Console</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalogue.html">Catalogue</a>
+        <a href="order-book.html">Order Book</a>
+        <a href="orders.html">Order Processing</a>
+        <a href="admin.html" class="active">Admin</a>
+        <button class="btn btn-outline btn-sm" id="btn-logout" style="display:none;">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="login-icon">SV</div>
+      <h1 style="font-size:24px; color:var(--brand-dark); margin-bottom:6px;">Admin Login</h1>
+      <p style="font-size:14px; color:var(--ink-muted); margin-bottom:20px;">
+        Sign in with your <strong>Supabase Admin Email &amp; Password</strong> to manage live enquiries, orders, customers, and fixed wholesale rates.
+      </p>
+
+      <div id="login-error" class="login-error">Invalid email or password. Please try again.</div>
+
+      <form id="login-form" class="form-grid">
+        <div class="field">
+          <label for="admin-id">Admin Email</label>
+          <input id="admin-id" class="input" type="email" placeholder="admin@shitalventure.in" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="admin-pass">Password</label>
+          <input id="admin-pass" class="input" type="password" placeholder="Enter Password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Sign In to Admin</button>
+      </form>
+
+      <p style="font-size:12px; color:var(--ink-muted); margin-top:16px; text-align:center;">
+        Secured by <strong>Supabase Auth &amp; Row Level Security</strong> (Mumbai ap-south-1).
+      </p>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD VIEW -->
+  <div id="dashboard-view" style="display:none;">
+    <section class="page-hero">
+      <div class="container page-hero-row">
+        <div>
+          <h1>Shital Venture — Admin Data Dashboard</h1>
+          <p>Overview of all orders, customers, revenue, estimated reselling profit, and the full 128-SKU catalog.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;" class="no-print">
+          <a href="sales-ppt.html" class="btn btn-primary btn-sm">Open Sales PPT</a>
+          <button class="btn btn-outline-light btn-sm" id="adm-exp-orders">Export Orders CSV</button>
+          <button class="btn btn-outline-light btn-sm" id="adm-exp-custs">Export Customers CSV</button>
+          <button class="btn btn-outline-light btn-sm" id="adm-exp-catalog">Export Catalog CSV</button>
+          <a href="orders.html" class="btn btn-outline-light btn-sm">Open Full CRM →</a>
+        </div>
+      </div>
+    </section>
+
+    <main class="container" style="padding-bottom:60px;">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Orders</div>
+          <div class="kpi-value" id="adm-kpi-orders">0</div>
+          <div class="kpi-note" id="adm-kpi-pending-note">0 active/pending</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-value" id="adm-kpi-rev">₹0</div>
+          <div class="kpi-note">Incl. GST (non-cancelled)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Est. Reselling Profit</div>
+          <div class="kpi-value" id="adm-kpi-profit" style="color:var(--green);">₹0</div>
+          <div class="kpi-note">Based on catalog margins</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Customers</div>
+          <div class="kpi-value" id="adm-kpi-custs">0</div>
+          <div class="kpi-note">Registered B2B accounts</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Enquiries &amp; Referrals</div>
+          <div class="kpi-value" id="adm-kpi-enq" style="color:var(--accent);">0</div>
+          <div class="kpi-note" id="adm-kpi-enq-note">0 new from site</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Catalog SKUs</div>
+          <div class="kpi-value" id="adm-kpi-skus">0</div>
+          <div class="kpi-note">Across 12 categories</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="pill-tabs no-print">
+        <button class="pill-tab active" data-atab="enquiries">Enquiries &amp; Referrals</button>
+        <button class="pill-tab" data-atab="orders">Orders Data</button>
+        <button class="pill-tab" data-atab="customers">Customers Data</button>
+        <button class="pill-tab" data-atab="catalog">Product &amp; Margin Data</button>
+        <button class="pill-tab" data-atab="system">System Info &amp; Reset</button>
+      </div>
+
+      <!-- Enquiries & Referrals from Static Site -->
+      <section id="atab-enquiries">
+        <div class="toolbar no-print">
+          <input type="text" id="adm-enq-search" class="input search-input" placeholder="Search name, business, phone, city, referred by..." />
+          <select id="adm-enq-type" class="select">
+            <option value="all">All Types</option>
+            <option value="Enquiry">Enquiry</option>
+            <option value="Referral">Referral</option>
+          </select>
+          <button class="btn btn-outline btn-sm" id="adm-exp-enq">Export Enquiries CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID &amp; Date</th>
+                <th>Type</th>
+                <th>Customer &amp; Business</th>
+                <th>Contact &amp; City</th>
+                <th>Referred By / Source</th>
+                <th>Requirement</th>
+                <th>Status</th>
+                <th class="no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adm-enq-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Orders Data -->
+      <section id="atab-orders" style="display:none;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Customer &amp; Business</th>
+                <th>City / Phone</th>
+                <th class="num">Items</th>
+                <th class="num">Total (₹)</th>
+                <th class="num">Est. Profit</th>
+                <th>Status</th>
+                <th>Payment</th>
+              </tr>
+            </thead>
+            <tbody id="adm-orders-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Customers Data -->
+      <section id="atab-customers" style="display:none;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Business</th>
+                <th>Contact</th>
+                <th>Segment</th>
+                <th>Phone</th>
+                <th>City / GSTIN</th>
+                <th>Payment Mode</th>
+                <th class="num">Orders</th>
+                <th class="num">Spend (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="adm-custs-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Product Catalog Data (Admin Rate Control) -->
+      <section id="atab-catalog" style="display:none;">
+        <div class="toolbar no-print">
+          <input type="text" id="adm-cat-search" class="input search-input" placeholder="Search SKU, product name, category..." />
+          <button class="btn btn-primary btn-sm" id="adm-save-rates">Save All Rate Changes</button>
+          <button class="btn btn-outline btn-sm" id="adm-reset-rates">Reset Default Rates</button>
+        </div>
+        <p style="font-size:12.5px; color:var(--ink-muted); margin-bottom:12px;">
+          Edit wholesale <strong>Rate (₹)</strong>, <strong>GST %</strong>, or <strong>Est. Margin %</strong> below and click <strong>Save All Rate Changes</strong>. Orders placed in the Order Book will automatically use these Admin-fixed rates.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Category</th>
+                <th>Product Name &amp; Image URL</th>
+                <th>Unit</th>
+                <th class="num">Rate (₹)</th>
+                <th class="num">GST %</th>
+                <th class="num">Margin %</th>
+                <th>Tier</th>
+              </tr>
+            </thead>
+            <tbody id="adm-cat-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- System Info -->
+      <section id="atab-system" style="display:none;">
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:8px;">Static Admin Setup</h3>
+            <p style="font-size:14px; color:var(--ink-muted); margin-bottom:12px;">
+              This site runs with <strong>no backend database</strong>. All orders and customer records are saved in your browser's local storage (`localStorage`), and admin access uses a single fixed Admin ID and password.
+            </p>
+            <ul style="font-size:13.5px; color:var(--ink); display:grid; gap:6px; padding-left:18px;">
+              <li>Export backups anytime using the CSV buttons above.</li>
+              <li>To change the fixed Admin ID or password, edit <code>ADMIN_ID</code> and <code>ADMIN_PASS</code> in <code>admin.html</code>.</li>
+              <li>When you are ready to share live data across multiple devices/staff, connect a backend database (e.g., Zoho, Firebase, or Supabase).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:8px;">Demo Data Controls</h3>
+            <p style="font-size:14px; color:var(--ink-muted); margin-bottom:14px;">
+              Reset orders and customers in this browser back to the initial Shital Venture demo records.
+            </p>
+            <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:#f5c2c2;" id="btn-reset-demo">Reset Demo Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=1"></script>
+  <script src="data.js?v=10"></script>
+  <script>
+    const sb = window.svGetSupabase();
+    const SESSION_KEY = "sv_admin_auth";
+
+    const loginView = document.getElementById("login-view");
+    const dashView = document.getElementById("dashboard-view");
+    const logoutBtn = document.getElementById("btn-logout");
+    const errBox = document.getElementById("login-error");
+
+    let liveOrders = [];
+    let liveCustomers = [];
+    let liveEnquiries = [];
+    let liveProducts = svGetProducts();
+
+    function getCatName(id) {
+      return (SV_CATEGORIES.find(c => c.id === id) || {}).name || id;
+    }
+
+    async function checkAuth() {
+      let ok = false;
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        ok = Boolean(data && data.session);
+        if (ok) sessionStorage.setItem(SESSION_KEY, "1");
+        else sessionStorage.removeItem(SESSION_KEY);
+      } else {
+        ok = sessionStorage.getItem(SESSION_KEY) === "1";
+      }
+      loginView.style.display = ok ? "none" : "grid";
+      dashView.style.display = ok ? "block" : "none";
+      logoutBtn.style.display = ok ? "inline-flex" : "none";
+      if (ok) await loadAllAdminData();
+    }
+
+    async function loadAllAdminData() {
+      if (!sb) {
+        liveOrders = svLoadOrders();
+        liveCustomers = svLoadCustomers();
+        liveEnquiries = svLoadEnquiries();
+        liveProducts = svGetProducts();
+        renderDashboard();
+        return;
+      }
+      const [oRes, cRes, eRes, pRes] = await Promise.all([
+        sb.from("orders").select("*").order("created_at", { ascending: false }),
+        sb.from("customers").select("*").order("created_at", { ascending: false }),
+        sb.from("enquiries").select("*").order("created_at", { ascending: false }),
+        sb.from("products").select("*").order("sku", { ascending: true })
+      ]);
+      liveOrders = (oRes.data || []).map(o => ({
+        id: o.id, date: o.order_date, customerId: o.customer_id,
+        customerName: o.customer_name, business: o.business, phone: o.phone,
+        city: o.city, status: o.status, paymentStatus: o.payment_status,
+        paymentTerms: o.payment_mode, grandTotal: Number(o.grand_total),
+        estProfit: Number(o.est_profit), items: []
+      }));
+      liveCustomers = (cRes.data || []).map(c => ({
+        id: c.id, name: c.name, business: c.business, segment: c.segment,
+        phone: c.phone, email: c.email || "", city: c.city,
+        gstin: c.gstin || "", creditTerms: c.payment_mode, notes: c.notes || ""
+      }));
+      liveEnquiries = (eRes.data || []).map(e => ({
+        id: e.id, date: e.created_label || (e.created_at || "").slice(0, 16).replace("T", " "),
+        type: e.type, name: e.name, business: e.business, phone: e.phone,
+        city: e.city, segment: e.segment, referredBy: e.referred_by || "Website",
+        message: e.message, status: e.status
+      }));
+      liveProducts = (pRes.data || []).map(p => ({
+        sku: p.sku, cat: p.category, name: p.name, unit: p.unit,
+        rate: Number(p.rate), gst: Number(p.gst_pct), marginPct: Number(p.margin_pct),
+        tag: p.tier, imageUrl: p.image_url || ""
+      }));
+      renderDashboard();
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const email = document.getElementById("admin-id").value.trim();
+      const password = document.getElementById("admin-pass").value;
+      errBox.style.display = "none";
+      if (!sb) {
+        errBox.textContent = "Supabase client not loaded.";
+        errBox.style.display = "block";
+        return;
+      }
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        errBox.textContent = error.message;
+        errBox.style.display = "block";
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, "1");
+      await checkAuth();
+      svToast("Signed in to Live Supabase Admin!");
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      if (sb) await sb.auth.signOut();
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("admin-id").value = "";
+      document.getElementById("admin-pass").value = "";
+      checkAuth();
+      svToast("Logged out.");
+    });
+
+    // Tabs
+    document.querySelectorAll(".pill-tab[data-atab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-tab[data-atab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.atab;
+        ["enquiries", "orders", "customers", "catalog", "system"].forEach(t => {
+          document.getElementById("atab-" + t).style.display = t === tab ? "" : "none";
+        });
+      });
+    });
+
+    function renderCatalog(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const rows = liveProducts.filter(p => !q || `${p.sku} ${p.name} ${getCatName(p.cat)} ${p.tag}`.toLowerCase().includes(q));
+      document.getElementById("adm-cat-body").innerHTML = rows.map(p => `
+        <tr>
+          <td><strong>${p.sku}</strong></td>
+          <td style="font-size:12.5px;">${getCatName(p.cat)}</td>
+          <td>
+            <div class="prod-cell" style="align-items:flex-start;">
+              <img class="prod-thumb" src="${(p.imageUrl && p.imageUrl.trim()) ? p.imageUrl : svCatImg(p.cat)}" alt="${p.name}" loading="lazy" onerror="this.src='${svCatImg(p.cat)}'" />
+              <div style="flex:1; min-width:190px;">
+                <div style="font-weight:600; margin-bottom:4px;">${p.name}</div>
+                <input type="text" class="input adm-img" data-sku="${p.sku}" value="${p.imageUrl || ""}" placeholder="https://... or images/..." style="width:100%; padding:4px 8px; font-size:11.5px;" />
+              </div>
+            </div>
+          </td>
+          <td style="font-size:12.5px; color:var(--ink-muted);">${p.unit}</td>
+          <td class="num"><input type="number" min="0" step="1" class="rate-input adm-rate" data-sku="${p.sku}" value="${p.rate}" /></td>
+          <td class="num"><input type="number" min="0" max="28" step="1" class="qty-input adm-gst" data-sku="${p.sku}" value="${p.gst}" style="width:62px;" /></td>
+          <td class="num"><input type="number" min="0" max="90" step="1" class="qty-input adm-margin" data-sku="${p.sku}" value="${p.marginPct}" style="width:62px;" /></td>
+          <td>${svTagBadge(p.tag)}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("adm-save-rates").addEventListener("click", async () => {
+      const updates = [];
+      document.querySelectorAll("#adm-cat-body tr").forEach(tr => {
+        const rateEl = tr.querySelector(".adm-rate");
+        const gstEl = tr.querySelector(".adm-gst");
+        const marginEl = tr.querySelector(".adm-margin");
+        const imgEl = tr.querySelector(".adm-img");
+        if (!rateEl) return;
+        const sku = rateEl.dataset.sku;
+        const orig = liveProducts.find(p => p.sku === sku);
+        if (!orig) return;
+        const rate = Math.max(0, Number(rateEl.value) || 0);
+        const gst = Math.max(0, Number(gstEl.value) || 0);
+        const marginPct = Math.max(0, Number(marginEl.value) || 0);
+        const imageUrl = (imgEl ? imgEl.value.trim() : "");
+        if (rate !== orig.rate || gst !== orig.gst || marginPct !== orig.marginPct || imageUrl !== (orig.imageUrl || "")) {
+          updates.push({ sku, rate, gst_pct: gst, margin_pct: marginPct, image_url: imageUrl });
+        }
+      });
+      if (!updates.length) return svToast("No rate changes to save.");
+      if (sb) {
+        const btn = document.getElementById("adm-save-rates");
+        btn.disabled = true;
+        for (const u of updates) {
+          await sb.from("products").update({ rate: u.rate, gst_pct: u.gst_pct, margin_pct: u.margin_pct, image_url: u.image_url, updated_at: new Date().toISOString() }).eq("sku", u.sku);
+        }
+        btn.disabled = false;
+        await loadAllAdminData();
+        svToast(`Saved ${updates.length} live product update(s) in Supabase!`);
+      }
+    });
+
+    document.getElementById("adm-reset-rates").addEventListener("click", () => {
+      if (!confirm("Reset all product rates, GST, and margins back to default catalog values?")) return;
+      localStorage.removeItem("sv_price_overrides");
+      renderCatalog(document.getElementById("adm-cat-search").value);
+      svToast("Default rates restored.");
+    });
+
+    function renderEnquiries() {
+      const q = (document.getElementById("adm-enq-search").value || "").trim().toLowerCase();
+      const tf = document.getElementById("adm-enq-type").value;
+      const rows = liveEnquiries.filter(e => {
+        if (tf !== "all" && e.type !== tf) return false;
+        if (q && !`${e.id} ${e.name} ${e.business} ${e.phone} ${e.city} ${e.referredBy} ${e.message}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const tbody = document.getElementById("adm-enq-body");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--ink-muted);">No enquiries or referrals yet. Submit one from the website!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(e => `
+        <tr>
+          <td style="font-size:12px;"><strong>${e.id}</strong><div style="color:var(--ink-muted);">${e.date}</div></td>
+          <td><span class="badge ${e.type === "Referral" ? "badge-margin" : "badge-fast"}">${e.type}</span></td>
+          <td><strong>${e.business}</strong><div style="font-size:12px; color:var(--ink-muted);">${e.name}</div></td>
+          <td style="font-size:12px;">${e.phone}<div style="color:var(--ink-muted);">${e.city}</div></td>
+          <td style="font-size:12px;">${e.referredBy || "Website"}</td>
+          <td style="font-size:12px; max-width:220px;">${e.message}</td>
+          <td>
+            <select class="select adm-enq-status" data-id="${e.id}" style="padding:4px 7px; font-size:12px;">
+              ${["New", "Contacted", "Converted", "Closed"].map(s => `<option value="${s}" ${e.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button class="btn btn-dark btn-sm" onclick="convertEnquiry('${e.id}')">+ Customer</button>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll(".adm-enq-status").forEach(sel => {
+        sel.addEventListener("change", async () => {
+          const hit = liveEnquiries.find(x => x.id === sel.dataset.id);
+          if (!hit) return;
+          hit.status = sel.value;
+          if (sb) await sb.from("enquiries").update({ status: hit.status }).eq("id", hit.id);
+          updateEnqKpi();
+          svToast(`${hit.id} marked ${hit.status}`);
+        });
+      });
+    }
+
+    function updateEnqKpi() {
+      const newCnt = liveEnquiries.filter(e => e.status === "New").length;
+      document.getElementById("adm-kpi-enq").textContent = liveEnquiries.length;
+      document.getElementById("adm-kpi-enq-note").textContent = `${newCnt} new from site`;
+    }
+
+    async function convertEnquiry(id) {
+      const e = liveEnquiries.find(x => x.id === id);
+      if (!e) return;
+      if (sb) {
+        await sb.from("customers").insert({
+          id: "CUST-" + String(Date.now()).slice(-5),
+          name: e.name, business: e.business, segment: e.segment || "General B2B",
+          phone: e.phone, email: "", city: e.city || "Gandhinagar", gstin: "",
+          payment_mode: "Advance", notes: `${e.type} (${e.id}) • Source: ${e.referredBy}`
+        });
+        await sb.from("enquiries").update({ status: "Converted" }).eq("id", e.id);
+        await loadAllAdminData();
+      }
+      svToast(`Converted ${e.business} to Customer CRM!`);
+    }
+
+    document.getElementById("adm-enq-search").addEventListener("input", renderEnquiries);
+    document.getElementById("adm-enq-type").addEventListener("change", renderEnquiries);
+    document.getElementById("adm-exp-enq").addEventListener("click", () => {
+      const rows = [["ID", "Date", "Type", "Business", "Contact", "Phone", "City", "Segment", "Referred By", "Message", "Status"]];
+      liveEnquiries.forEach(e => rows.push([e.id, e.date, e.type, e.business, e.name, e.phone, e.city, e.segment, e.referredBy, e.message, e.status]));
+      svDownloadCSV("shital-venture-enquiries-referrals.csv", rows);
+    });
+
+    function renderDashboard() {
+      const orders = liveOrders;
+      const customers = liveCustomers;
+      const active = orders.filter(o => o.status !== "Cancelled");
+      const pending = orders.filter(o => ["New", "Confirmed", "Packed"].includes(o.status)).length;
+      const rev = active.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+      const profit = active.reduce((s, o) => s + Number(o.estProfit || 0), 0);
+
+      document.getElementById("adm-kpi-orders").textContent = orders.length;
+      document.getElementById("adm-kpi-pending-note").textContent = `${pending} active / pending`;
+      document.getElementById("adm-kpi-rev").textContent = svFormatINR(rev);
+      document.getElementById("adm-kpi-profit").textContent = svFormatINR(profit);
+      document.getElementById("adm-kpi-custs").textContent = customers.length;
+      document.getElementById("adm-kpi-skus").textContent = liveProducts.length;
+      updateEnqKpi();
+      renderEnquiries();
+
+      document.getElementById("adm-orders-body").innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong></td>
+          <td style="font-size:12.5px;">${o.date}</td>
+          <td><strong>${o.business}</strong><div style="font-size:12px; color:var(--ink-muted);">${o.customerName}</div></td>
+          <td style="font-size:12.5px;">${o.city}<div style="color:var(--ink-muted);">${o.phone}</div></td>
+          <td class="num">${(o.items || []).length}</td>
+          <td class="num"><strong>${svFormatINR(o.grandTotal)}</strong></td>
+          <td class="num" style="color:var(--green); font-weight:600;">${svFormatINR(o.estProfit)}</td>
+          <td>${svStatusBadge(o.status)}</td>
+          <td>${svPayBadge(o.paymentStatus)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--ink-muted);">No orders saved yet.</td></tr>`;
+
+      document.getElementById("adm-custs-body").innerHTML = customers.map(c => {
+        const co = orders.filter(o => (o.customerId === c.id || o.phone === c.phone) && o.status !== "Cancelled");
+        const spend = co.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+        return `
+          <tr>
+            <td><strong>${c.id}</strong></td>
+            <td><strong>${c.business}</strong></td>
+            <td>${c.name}</td>
+            <td style="font-size:12.5px;">${c.segment}</td>
+            <td style="font-size:12.5px;">${c.phone}</td>
+            <td style="font-size:12.5px;">${c.city}<div style="color:var(--ink-muted);">${c.gstin || "No GSTIN"}</div></td>
+            <td><span class="badge badge-gray">${c.creditTerms}</span></td>
+            <td class="num">${co.length}</td>
+            <td class="num"><strong>${svFormatINR(spend)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      renderCatalog(document.getElementById("adm-cat-search").value);
+    }
+
+    document.getElementById("adm-cat-search").addEventListener("input", e => renderCatalog(e.target.value));
+
+    document.getElementById("adm-exp-orders").addEventListener("click", () => {
+      const orders = svLoadOrders();
+      const rows = [["Order ID", "Date", "Business", "Customer", "Phone", "City", "Items", "Grand Total", "Est Profit", "Status", "Payment"]];
+      orders.forEach(o => rows.push([o.id, o.date, o.business, o.customerName, o.phone, o.city, (o.items || []).length, o.grandTotal, o.estProfit, o.status, o.paymentStatus]));
+      svDownloadCSV("shital-venture-admin-orders.csv", rows);
+    });
+    document.getElementById("adm-exp-custs").addEventListener("click", () => {
+      const custs = svLoadCustomers();
+      const rows = [["ID", "Business", "Contact", "Segment", "Phone", "Email", "City", "GSTIN", "Payment Mode"]];
+      custs.forEach(c => rows.push([c.id, c.business, c.name, c.segment, c.phone, c.email, c.city, c.gstin, c.creditTerms]));
+      svDownloadCSV("shital-venture-admin-customers.csv", rows);
+    });
+    document.getElementById("adm-exp-catalog").addEventListener("click", () => {
+      const rows = [["SKU", "Category", "Product Name", "Unit", "Rate (INR)", "GST %", "Est Margin %", "Tier"]];
+      svGetProducts().forEach(p => rows.push([p.sku, getCatName(p.cat), p.name, p.unit, p.rate, p.gst, p.marginPct, p.tag]));
+      svDownloadCSV("shital-venture-admin-catalog.csv", rows);
+    });
+    document.getElementById("btn-reset-demo").addEventListener("click", () => {
+      if (!confirm("Reset all orders and customers to default demo data?")) return;
+      localStorage.removeItem("sv_orders");
+      localStorage.removeItem("sv_customers");
+      renderDashboard();
+      svToast("Demo data restored.");
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>

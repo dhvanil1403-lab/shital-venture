@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Book (Cart) | Shital Venture</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+  <style>
+    .promo-bar {
+      background: var(--green);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px 14px;
+    }
+    .cart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .cart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cart-item {
+      display: grid;
+      grid-template-columns: 72px 1fr auto auto auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 2px;
+    }
+    .cart-item-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--brand-dark);
+      margin-bottom: 3px;
+    }
+    .cart-item-meta {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .qty-stepper button {
+      width: 30px;
+      height: 32px;
+      border: none;
+      background: var(--surface-alt);
+      color: var(--brand-dark);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .qty-stepper button:hover { background: var(--border); }
+    .qty-stepper input {
+      width: 48px;
+      height: 32px;
+      border: none;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .cart-line-total {
+      min-width: 88px;
+      text-align: right;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--brand-dark);
+    }
+    .cart-remove {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--red);
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .cart-remove:hover { background: var(--red-soft); border-color: #f5c2c2; }
+    .empty-cart {
+      text-align: center;
+      padding: 56px 24px;
+    }
+    .empty-cart h3 {
+      font-size: 19px;
+      color: var(--brand-dark);
+      margin-bottom: 8px;
+    }
+    .empty-cart p {
+      color: var(--ink-muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 720px) {
+      .cart-item {
+        grid-template-columns: 60px 1fr;
+        gap: 10px 14px;
+      }
+      .cart-item img { width: 60px; height: 60px; }
+      .cart-line-total { text-align: left; }
+    }
+    @media print {
+      .promo-bar { display: none !important; }
+      .qty-stepper button, .cart-remove { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="promo-bar no-print">
+    FREE Delivery on orders ₹500+ in Gandhinagar &amp; Ahmedabad &nbsp;•&nbsp; Wholesale GST Billing &nbsp;•&nbsp; Advance / UPI / COD
+  </div>
+
+  <div class="topbar no-print">
+    <div class="container">
+      <div class="topbar-left">
+        <span>sales@shitalventure.in</span>
+        <span>+91 98000 00000</span>
+        <span class="topbar-badge">Gandhinagar &amp; Ahmedabad</span>
+      </div>
+      <div class="topbar-right">
+        <a href="admin.html">Admin</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="navbar no-print">
+    <div class="container">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">SV</div>
+        <div>
+          Shital Venture
+          <span class="brand-sub">Packaging Store</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalogue.html">Catalogue</a>
+        <a href="order-book.html" class="active">Order Book (<span id="nav-cart-cnt">0</span>)</a>
+        <a href="admin.html">Admin</a>
+        <a href="catalogue.html" class="btn btn-primary btn-sm">+ Add Products</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero no-print">
+    <div class="container page-hero-row">
+      <div>
+        <h1>Your Order Book (Cart)</h1>
+        <p>Review the products you added from the Catalogue, adjust quantities, and place your order.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="catalogue.html" class="btn btn-outline-light btn-sm">← Continue Shopping</a>
+        <button class="btn btn-outline-light btn-sm" onclick="window.print()">Print Order Sheet</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" style="padding: 26px 0 60px;">
+    <div class="order-layout">
+      <!-- Left: Cart Items Only -->
+      <div>
+        <div class="cart-card">
+          <div class="cart-head">
+            <div>
+              <strong style="font-size:15px; color:var(--brand-dark);">Added Items (<span id="cart-head-cnt">0</span>)</strong>
+              <span style="font-size:12.5px; color:var(--ink-muted); margin-left:8px;">Rates fixed by Admin</span>
+            </div>
+            <div style="display:flex; gap:8px;" class="no-print">
+              <a href="catalogue.html" class="btn btn-outline btn-sm">+ Add More Items</a>
+              <button class="btn btn-outline btn-sm" id="btn-clear-order" style="color:var(--red);">Clear Cart</button>
+            </div>
+          </div>
+          <div id="cart-list"></div>
+        </div>
+      </div>
+
+      <!-- Right: Checkout & Customer Details -->
+      <aside class="order-summary">
+        <h3><span>Checkout Summary</span></h3>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="cust-select">Existing Customer (Optional)</label>
+            <select id="cust-select" class="select">
+              <option value="">+ New Customer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cust-name">Contact Name *</label>
+            <input id="cust-name" class="input" placeholder="e.g. Rajesh Mehta" />
+          </div>
+          <div class="field">
+            <label for="cust-business">Business / Company Name</label>
+            <input id="cust-business" class="input" placeholder="e.g. Spice Route Kitchen" />
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="cust-phone">Phone Number *</label>
+              <input id="cust-phone" class="input" placeholder="98XXXXXXXX" />
+            </div>
+            <div class="field">
+              <label for="cust-city">City / Area</label>
+              <input id="cust-city" class="input" placeholder="Gandhinagar / Ahmedabad" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="cust-gstin">GSTIN (Optional)</label>
+              <input id="cust-gstin" class="input" placeholder="24XXXXX..." />
+            </div>
+            <div class="field">
+              <label for="order-terms">Payment Mode</label>
+              <select id="order-terms" class="select">
+                <option value="Advance">Advance</option>
+                <option value="UPI / Bank Transfer">UPI / Bank Transfer</option>
+                <option value="COD">Cash on Delivery</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="order-delivery">Delivery Date</label>
+              <input id="order-delivery" type="date" class="input" />
+            </div>
+            <div class="field">
+              <label for="order-pay-status">Payment Status</label>
+              <select id="order-pay-status" class="select">
+                <option value="Unpaid">Unpaid</option>
+                <option value="Partial">Partial</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="order-notes">Delivery / Order Notes</label>
+            <input id="order-notes" class="input" placeholder="e.g. Deliver before 11 AM" />
+          </div>
+        </div>
+
+        <div class="summary-totals">
+          <div class="total-line"><span>Items in Cart</span><strong id="sum-count">0</strong></div>
+          <div class="total-line"><span>Subtotal (excl. GST)</span><span id="sum-sub">₹0</span></div>
+          <div class="total-line"><span>GST Total</span><span id="sum-gst">₹0</span></div>
+          <div id="delivery-status" style="font-size:12px; font-weight:600; padding:8px 10px; border-radius:6px; background:var(--amber-soft); color:var(--amber);">
+            Add ₹500 for FREE Delivery (Gandhinagar &amp; Ahmedabad)
+          </div>
+          <div class="total-line total-grand"><span>Grand Total</span><span id="sum-grand">₹0</span></div>
+        </div>
+
+        <div style="display:grid; gap:8px;" class="no-print">
+          <button class="btn btn-primary" id="btn-submit-order">Place Order</button>
+          <button class="btn btn-outline btn-sm" id="btn-export-order">Export CSV</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=1"></script>
+  <script src="data.js?v=10"></script>
+  <script>
+    let PRODUCTS = svGetProducts();
+    const customers = svLoadCustomers();
+    let cart = svLoadCart();
+
+    const custSelect = document.getElementById("cust-select");
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    document.getElementById("order-delivery").value = tomorrow;
+
+    customers.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = `${c.business || c.name} — ${c.name} (${c.city})`;
+      custSelect.appendChild(opt);
+    });
+
+    custSelect.addEventListener("change", () => {
+      const c = customers.find(x => x.id === custSelect.value);
+      if (!c) return;
+      document.getElementById("cust-name").value = c.name || "";
+      document.getElementById("cust-business").value = c.business || "";
+      document.getElementById("cust-phone").value = c.phone || "";
+      document.getElementById("cust-city").value = c.city || "";
+      document.getElementById("cust-gstin").value = c.gstin || "";
+      if (["Advance", "UPI / Bank Transfer", "COD"].includes(c.creditTerms)) {
+        document.getElementById("order-terms").value = c.creditTerms;
+      }
+    });
+
+    function computeOrderTotals() {
+      const items = [];
+      let subtotal = 0, gstTotal = 0, estProfit = 0;
+      Object.entries(cart).forEach(([sku, qty]) => {
+        const q = Number(qty) || 0;
+        if (q <= 0) return;
+        const p = PRODUCTS.find(x => x.sku === sku);
+        if (!p) return;
+        const base = q * p.rate;
+        const gst = base * (p.gst / 100);
+        const profit = base * (p.marginPct / 100);
+        subtotal += base;
+        gstTotal += gst;
+        estProfit += profit;
+        items.push({ sku: p.sku, name: p.name, cat: p.cat, unit: p.unit, imageUrl: p.imageUrl || "", qty: q, rate: p.rate, gst: p.gst, marginPct: p.marginPct });
+      });
+      return { items, subtotal, gstTotal, grandTotal: subtotal + gstTotal, estProfit };
+    }
+
+    function setQty(sku, qty) {
+      const q = Math.max(0, Math.floor(Number(qty) || 0));
+      if (q > 0) cart[sku] = q;
+      else delete cart[sku];
+      svSaveCart(cart);
+      renderCart();
+    }
+
+    function renderCart() {
+      const { items, subtotal, gstTotal, grandTotal } = computeOrderTotals();
+      const box = document.getElementById("cart-list");
+      document.getElementById("nav-cart-cnt").textContent = items.length;
+      document.getElementById("cart-head-cnt").textContent = items.length;
+
+      if (!items.length) {
+        box.innerHTML = `
+          <div class="empty-cart">
+            <h3>Your Order Book cart is empty</h3>
+            <p>Browse our 128 packaging products in the Catalogue and click <strong>+ Add</strong> to build your order.</p>
+            <a href="catalogue.html" class="btn btn-primary">Browse Catalogue →</a>
+          </div>
+        `;
+      } else {
+        box.innerHTML = items.map(it => `
+          <div class="cart-item">
+            <a href="product.html?sku=${encodeURIComponent(it.sku)}">
+              <img src="${(it.imageUrl && it.imageUrl.trim()) ? it.imageUrl : svCatImg(it.cat)}" alt="${it.name}" onerror="this.src='${svCatImg(it.cat)}'" />
+            </a>
+            <div>
+              <a href="product.html?sku=${encodeURIComponent(it.sku)}" class="cart-item-title" style="display:block;">${it.name}</a>
+              <div class="cart-item-meta">${it.sku} • ${it.unit} • Fixed rate: <strong>${svFormatINR(it.rate)}</strong> (+${it.gst}% GST)</div>
+            </div>
+            <div class="qty-stepper">
+              <button type="button" onclick="setQty('${it.sku}', ${it.qty - 1})">−</button>
+              <input type="number" min="1" value="${it.qty}" onchange="setQty('${it.sku}', this.value)" />
+              <button type="button" onclick="setQty('${it.sku}', ${it.qty + 1})">+</button>
+            </div>
+            <div class="cart-line-total">${svFormatINR(it.qty * it.rate)}</div>
+            <button type="button" class="cart-remove no-print" title="Remove item" onclick="setQty('${it.sku}', 0)">×</button>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("sum-count").textContent = items.length;
+      document.getElementById("sum-sub").textContent = svFormatINR(subtotal);
+      document.getElementById("sum-gst").textContent = svFormatINR(gstTotal);
+      document.getElementById("sum-grand").textContent = svFormatINR(grandTotal);
+
+      const delEl = document.getElementById("delivery-status");
+      if (subtotal >= 500) {
+        delEl.textContent = "✓ FREE Delivery unlocked (Gandhinagar & Ahmedabad)!";
+        delEl.style.background = "var(--green-soft)";
+        delEl.style.color = "var(--green)";
+      } else {
+        delEl.textContent = `Add ${svFormatINR(500 - subtotal)} more for FREE Delivery (Gandhinagar & Ahmedabad)`;
+        delEl.style.background = "var(--amber-soft)";
+        delEl.style.color = "var(--amber)";
+      }
+    }
+
+    document.getElementById("btn-clear-order").addEventListener("click", () => {
+      if (!Object.keys(cart).length) return;
+      if (!confirm("Clear all items from your cart?")) return;
+      cart = {};
+      svSaveCart(cart);
+      renderCart();
+      svToast("Cart cleared.");
+    });
+
+    document.getElementById("btn-submit-order").addEventListener("click", async () => {
+      const { items, subtotal, gstTotal, grandTotal, estProfit } = computeOrderTotals();
+      if (!items.length) return svToast("Your cart is empty. Add products from the Catalogue.");
+      const name = document.getElementById("cust-name").value.trim();
+      const phone = document.getElementById("cust-phone").value.trim();
+      if (!name || !phone) return svToast("Enter Customer Name and Phone number.");
+
+      const business = document.getElementById("cust-business").value.trim() || name;
+      const city = document.getElementById("cust-city").value.trim() || "Gandhinagar";
+      const gstin = document.getElementById("cust-gstin").value.trim();
+      const paymentTerms = document.getElementById("order-terms").value;
+      const paymentStatus = document.getElementById("order-pay-status").value;
+      const deliveryDate = document.getElementById("order-delivery").value;
+      const notes = document.getElementById("order-notes").value.trim();
+
+      const suffix = String(Date.now()).slice(-5);
+      const custId = custSelect.value || ("CUST-" + suffix);
+      const newOrder = {
+        id: `SV-2026-${suffix}`,
+        date: new Date().toISOString().slice(0, 10),
+        customerId: custId,
+        customerName: name,
+        business,
+        phone,
+        city,
+        gstin,
+        status: "New",
+        paymentStatus,
+        paymentTerms,
+        deliveryDate,
+        notes,
+        items: items.map(({ sku, name, qty, rate, gst, marginPct }) => ({ sku, name, qty, rate, gst, marginPct })),
+        subtotal: Math.round(subtotal * 100) / 100,
+        gstTotal: Math.round(gstTotal * 100) / 100,
+        grandTotal: Math.round(grandTotal * 100) / 100,
+        estProfit: Math.round(estProfit * 100) / 100
+      };
+      const btn = document.getElementById("btn-submit-order");
+      btn.disabled = true;
+      const res = await svPlaceOrderLive(newOrder);
+      btn.disabled = false;
+      if (!res.ok) {
+        svToast("Order error: " + res.error);
+        return;
+      }
+
+      cart = {};
+      svSaveCart(cart);
+      renderCart();
+      svToast(`Order placed: ${newOrder.id} (${svFormatINR(newOrder.grandTotal)}) — saved to live DB!`);
+    });
+
+    document.getElementById("btn-export-order").addEventListener("click", () => {
+      const { items, subtotal, gstTotal, grandTotal } = computeOrderTotals();
+      if (!items.length) return svToast("No items in cart to export.");
+      const rows = [["SKU", "Product", "Qty", "Rate (INR)", "GST %", "Line Subtotal (INR)"]];
+      items.forEach(i => rows.push([i.sku, i.name, i.qty, i.rate, i.gst, i.qty * i.rate]));
+      rows.push(["", "Subtotal", "", "", "", subtotal]);
+      rows.push(["", "GST Total", "", "", "", gstTotal.toFixed(2)]);
+      rows.push(["", "Grand Total", "", "", "", grandTotal.toFixed(2)]);
+      svDownloadCSV("shital-venture-order.csv", rows);
+    });
+
+    renderCart();
+    svFetchProductsLive().then(live => {
+      PRODUCTS = live;
+      renderCart();
+    });
+  </script>
+</body>
+</html>

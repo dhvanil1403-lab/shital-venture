@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /orders.html
+Disallow: /sales-ppt.html
+
+Sitemap: https://shitalventure.in/sitemap.xml

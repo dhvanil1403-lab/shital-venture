@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Processing &amp; Customers | Shital Venture</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="container">
+      <div class="topbar-left">
+        <span>sales@shitalventure.in</span>
+        <span class="topbar-badge">Order Processing &amp; Customer CRM</span>
+      </div>
+      <div class="topbar-right">
+        <a href="order-book.html">+ New Order</a>
+        <a href="admin.html">Admin</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">SV</div>
+        <div>
+          Shital Venture
+          <span class="brand-sub">Packaging &amp; Distribution</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="catalogue.html">Catalogue</a>
+        <a href="order-book.html">Order Book</a>
+        <a href="orders.html" class="active">Order Processing</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container page-hero-row">
+      <div>
+        <h1>Order Processing &amp; Customer Data</h1>
+        <p>Track every order from booking to delivery, manage customer records, monitor payments &amp; check profit margins.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;" class="no-print">
+        <a href="order-book.html" class="btn btn-primary btn-sm">+ Create New Order</a>
+        <button class="btn btn-outline-light btn-sm" id="btn-add-cust-top">+ Add Customer</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" style="padding-bottom: 60px;">
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Orders</div>
+        <div class="kpi-value" id="kpi-orders">0</div>
+        <div class="kpi-note">Saved in browser</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pending / Active</div>
+        <div class="kpi-value" id="kpi-pending" style="color:var(--amber);">0</div>
+        <div class="kpi-note">New, Confirmed, Packed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value" id="kpi-revenue">₹0</div>
+        <div class="kpi-note">Incl. GST (excl. cancelled)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Est. Net Profit</div>
+        <div class="kpi-value" id="kpi-profit" style="color:var(--green);">₹0</div>
+        <div class="kpi-note">Reselling margin estimate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Customers</div>
+        <div class="kpi-value" id="kpi-custs">0</div>
+        <div class="kpi-note">Saved in CRM</div>
+      </div>
+    </div>
+
+    <!-- Section Tabs -->
+    <div class="pill-tabs no-print">
+      <button class="pill-tab active" data-tab="orders">Order Processing</button>
+      <button class="pill-tab" data-tab="customers">Customer Database</button>
+      <button class="pill-tab" data-tab="profit">Profit &amp; Margin Guide</button>
+    </div>
+
+    <!-- TAB 1: ORDERS -->
+    <section id="tab-orders">
+      <div class="toolbar no-print">
+        <input type="text" id="ord-search" class="input search-input" placeholder="Search Order ID, customer, business, city, phone..." />
+        <select id="ord-status-filter" class="select">
+          <option value="all">All Statuses</option>
+          <option value="New">New</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Packed">Packed</option>
+          <option value="Dispatched">Dispatched</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <select id="ord-pay-filter" class="select">
+          <option value="all">All Payments</option>
+          <option value="Unpaid">Unpaid</option>
+          <option value="Partial">Partial</option>
+          <option value="Paid">Paid</option>
+        </select>
+        <button class="btn btn-outline btn-sm" id="btn-export-orders">Export Orders CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date / Delivery</th>
+              <th>Customer &amp; City</th>
+              <th class="num">Items</th>
+              <th class="num">Grand Total</th>
+              <th class="num">Est. Profit</th>
+              <th>Order Status</th>
+              <th>Payment</th>
+              <th class="no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: CUSTOMERS -->
+    <section id="tab-customers" style="display:none;">
+      <div class="toolbar no-print">
+        <input type="text" id="cust-search" class="input search-input" placeholder="Search customer name, business, city, GSTIN, phone..." />
+        <button class="btn btn-primary btn-sm" id="btn-add-cust">+ Add Customer</button>
+        <button class="btn btn-outline btn-sm" id="btn-export-custs">Export Customers CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Business &amp; Contact</th>
+              <th>Segment</th>
+              <th>Phone &amp; Email</th>
+              <th>City &amp; GSTIN</th>
+              <th>Payment Mode</th>
+              <th class="num">Orders</th>
+              <th class="num">Total Spend</th>
+              <th class="no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="custs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROFIT & MARGIN CALCULATOR -->
+    <section id="tab-profit" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Monthly Reselling Profit Calculator</h3>
+          <p style="font-size:13.5px; color:var(--ink-muted); margin-bottom:14px;">Estimate your monthly profit with lean manpower.</p>
+          <div class="form-grid">
+            <div class="form-row-2">
+              <div class="field">
+                <label>Active B2B Customers</label>
+                <input id="calc-cust" type="number" class="input" value="25" />
+              </div>
+              <div class="field">
+                <label>Avg. Order Value (₹)</label>
+                <input id="calc-aov" type="number" class="input" value="12000" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label>Orders / Customer / Month</label>
+                <input id="calc-freq" type="number" class="input" value="2" />
+              </div>
+              <div class="field">
+                <label>Avg. Gross Margin (%)</label>
+                <input id="calc-margin" type="number" class="input" value="22" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Monthly Fixed Costs (Rent + 1-2 Staff + Tempo + Software) (₹)</label>
+              <input id="calc-cost" type="number" class="input" value="55000" />
+            </div>
+          </div>
+          <div style="background:var(--surface-alt); border-radius:10px; padding:14px; display:grid; gap:6px; font-size:14px;">
+            <div class="total-line"><span>Monthly Turnover</span><strong id="calc-rev">₹6,00,000</strong></div>
+            <div class="total-line"><span>Gross Profit</span><strong id="calc-gp">₹1,32,000</strong></div>
+            <div class="total-line total-grand"><span>Est. Monthly Net Profit</span><strong id="calc-np" style="color:var(--green);">₹77,000</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Best Reselling Product Mix</h3>
+          <div style="display:grid; gap:10px; font-size:13.5px;">
+            <div style="padding:10px 12px; background:var(--blue-soft); border-radius:9px;">
+              <strong>1. Fast Movers (50% of revenue | 16–20% margin)</strong><br />
+              Round takeaway containers (250–1000 ml), paper cups, foil rolls &amp; foil containers (450/660/750 ml). Keeps cash flowing weekly.
+            </div>
+            <div style="padding:10px 12px; background:var(--accent-soft); border-radius:9px;">
+              <strong>2. High-Margin Add-ons (25% of revenue | 25–32% margin)</strong><br />
+              Wooden cutlery, paper/compostable straws, bamboo skewers, toothpicks, bouffant caps, PE/nitrile gloves, microfiber cloths &amp; clear hinged boxes.
+            </div>
+            <div style="padding:10px 12px; background:var(--green-soft); border-radius:9px;">
+              <strong>3. Eco Growth Range (15% of revenue | 22–28% margin)</strong><br />
+              Bagasse plates &amp; bowls, areca leaf tableware, cornstarch containers &amp; kraft salad bowls. Rising demand from cafes, caterers &amp; corporate offices.
+            </div>
+            <div style="padding:10px 12px; background:var(--amber-soft); border-radius:9px;">
+              <strong>4. Monthly Bulk Contracts (10% of revenue | 18–24% margin)</strong><br />
+              Garbage bags, toilet rolls, M-fold/C-fold towels, cleaning &amp; housekeeping starter kits. Locked-in monthly orders = predictable income.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Order Detail / Invoice Modal -->
+  <div class="modal-backdrop" id="invoice-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="inv-title">Order Details</h3>
+        <button class="modal-close" onclick="closeModal('invoice-modal')">×</button>
+      </div>
+      <div id="inv-body"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;" class="no-print">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">Print Invoice</button>
+        <button class="btn btn-primary btn-sm" onclick="closeModal('invoice-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Customer Modal -->
+  <div class="modal-backdrop" id="cust-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="cust-modal-title">Add Customer</h3>
+        <button class="modal-close" onclick="closeModal('cust-modal')">×</button>
+      </div>
+      <form id="cust-form" class="form-grid">
+        <input type="hidden" id="cm-id" />
+        <div class="form-row-2">
+          <div class="field"><label>Contact Name *</label><input id="cm-name" class="input" required /></div>
+          <div class="field"><label>Business Name *</label><input id="cm-business" class="input" required /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label>Phone Number *</label><input id="cm-phone" class="input" required /></div>
+          <div class="field"><label>Email</label><input id="cm-email" type="email" class="input" /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Industry Segment</label>
+            <select id="cm-segment" class="select">
+              <option>Restaurants &amp; Cloud Kitchens</option>
+              <option>Hotels &amp; Resorts</option>
+              <option>Bakeries &amp; Confectioners</option>
+              <option>Catering &amp; Events</option>
+              <option>Hospitals &amp; Clinics</option>
+              <option>Malls &amp; Corporate Offices</option>
+              <option>General B2B</option>
+            </select>
+          </div>
+          <div class="field"><label>City / Area</label><input id="cm-city" class="input" value="Mumbai" /></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label>GSTIN</label><input id="cm-gstin" class="input" placeholder="27XXXXX..." /></div>
+          <div class="field">
+            <label>Payment Mode</label>
+            <select id="cm-terms" class="select">
+              <option>Advance</option>
+              <option>UPI / Bank Transfer</option>
+              <option>COD</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Notes</label><textarea id="cm-notes" class="textarea" rows="2"></textarea></div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('cust-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="data.js?v=9"></script>
+  <script>
+    // Protect internal Orders & Profit CRM behind Admin Login
+    if (sessionStorage.getItem("sv_admin_auth") !== "1") {
+      window.location.replace("admin.html");
+    }
+
+    let orders = svLoadOrders();
+    let customers = svLoadCustomers();
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // Tabs
+    document.querySelectorAll(".pill-tab[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-tab[data-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.getElementById("tab-orders").style.display = tab === "orders" ? "" : "none";
+        document.getElementById("tab-customers").style.display = tab === "customers" ? "" : "none";
+        document.getElementById("tab-profit").style.display = tab === "profit" ? "" : "none";
+      });
+    });
+
+    function renderKPIs() {
+      const active = orders.filter(o => o.status !== "Cancelled");
+      const pending = orders.filter(o => ["New", "Confirmed", "Packed"].includes(o.status)).length;
+      const revenue = active.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+      const profit = active.reduce((s, o) => s + Number(o.estProfit || 0), 0);
+      document.getElementById("kpi-orders").textContent = orders.length;
+      document.getElementById("kpi-pending").textContent = pending;
+      document.getElementById("kpi-revenue").textContent = svFormatINR(revenue);
+      document.getElementById("kpi-profit").textContent = svFormatINR(profit);
+      document.getElementById("kpi-custs").textContent = customers.length;
+    }
+
+    function renderOrders() {
+      const q = document.getElementById("ord-search").value.trim().toLowerCase();
+      const sf = document.getElementById("ord-status-filter").value;
+      const pf = document.getElementById("ord-pay-filter").value;
+      const list = orders.filter(o => {
+        if (sf !== "all" && o.status !== sf) return false;
+        if (pf !== "all" && o.paymentStatus !== pf) return false;
+        if (q) {
+          const hay = `${o.id} ${o.customerName} ${o.business} ${o.city} ${o.phone}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("orders-tbody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--ink-muted);">No matching orders found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong></td>
+          <td style="font-size:12.5px;">
+            <div>${o.date}</div>
+            <div style="color:var(--ink-muted);">Due: ${o.deliveryDate || "—"}</div>
+          </td>
+          <td>
+            <div style="font-weight:600; color:var(--brand-dark);">${o.business}</div>
+            <div style="font-size:12px; color:var(--ink-muted);">${o.customerName} • ${o.city} • ${o.phone}</div>
+          </td>
+          <td class="num">${(o.items || []).length}</td>
+          <td class="num"><strong>${svFormatINR(o.grandTotal)}</strong></td>
+          <td class="num" style="color:var(--green); font-weight:600;">${svFormatINR(o.estProfit)}</td>
+          <td>
+            <select class="select ord-status-sel" data-id="${o.id}" style="padding:5px 8px; font-size:12.5px;">
+              ${["New", "Confirmed", "Packed", "Dispatched", "Delivered", "Cancelled"].map(st => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}
+            </select>
+          </td>
+          <td>
+            <select class="select ord-pay-sel" data-id="${o.id}" style="padding:5px 8px; font-size:12.5px;">
+              ${["Unpaid", "Partial", "Paid"].map(st => `<option value="${st}" ${o.paymentStatus === st ? "selected" : ""}>${st}</option>`).join("")}
+            </select>
+          </td>
+          <td class="no-print" style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="viewOrder('${o.id}')">View</button>
+            <button class="btn btn-outline btn-sm" style="color:var(--red);" onclick="deleteOrder('${o.id}')">✕</button>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll(".ord-status-sel").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const o = orders.find(x => x.id === sel.dataset.id);
+          if (o) { o.status = sel.value; svSaveOrders(orders); renderKPIs(); svToast(`${o.id} marked as ${o.status}`); }
+        });
+      });
+      tbody.querySelectorAll(".ord-pay-sel").forEach(sel => {
+        sel.addEventListener("change", () => {
+          const o = orders.find(x => x.id === sel.dataset.id);
+          if (o) { o.paymentStatus = sel.value; svSaveOrders(orders); svToast(`${o.id} payment: ${o.paymentStatus}`); }
+        });
+      });
+    }
+
+    function viewOrder(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById("inv-title").textContent = `Order Invoice — ${o.id}`;
+      document.getElementById("inv-body").innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; font-size:13.5px; margin-bottom:14px; padding:12px; background:var(--surface-alt); border-radius:10px;">
+          <div>
+            <strong>${o.business}</strong><br />
+            ${o.customerName}<br />
+            ${o.phone} • ${o.city}
+          </div>
+          <div style="text-align:right;">
+            <div>Date: <strong>${o.date}</strong></div>
+            <div>Delivery: <strong>${o.deliveryDate || "—"}</strong></div>
+            <div>Terms: <strong>${o.paymentTerms}</strong> • ${svStatusBadge(o.status)} ${svPayBadge(o.paymentStatus)}</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:100%;">
+            <thead><tr><th>SKU</th><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">GST</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              ${(o.items || []).map(i => `
+                <tr>
+                  <td>${i.sku}</td>
+                  <td>${i.name}</td>
+                  <td class="num">${i.qty}</td>
+                  <td class="num">${svFormatINR(i.rate)}</td>
+                  <td class="num">${i.gst}%</td>
+                  <td class="num">${svFormatINR(i.qty * i.rate)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px; display:grid; gap:4px; font-size:14px; max-width:280px; margin-left:auto;">
+          <div class="total-line"><span>Subtotal:</span><span>${svFormatINR(o.subtotal)}</span></div>
+          <div class="total-line"><span>GST Total:</span><span>${svFormatINR(o.gstTotal)}</span></div>
+          <div class="total-line total-grand"><span>Grand Total:</span><span>${svFormatINR(o.grandTotal)}</span></div>
+        </div>
+        ${o.notes ? `<p style="margin-top:12px; font-size:13px; color:var(--ink-muted);"><strong>Notes:</strong> ${o.notes}</p>` : ""}
+      `;
+      openModal("invoice-modal");
+    }
+
+    function deleteOrder(id) {
+      if (!confirm(`Delete order ${id}?`)) return;
+      orders = orders.filter(o => o.id !== id);
+      svSaveOrders(orders);
+      renderKPIs();
+      renderOrders();
+      renderCustomers();
+      svToast(`Deleted ${id}`);
+    }
+
+    function renderCustomers() {
+      const q = document.getElementById("cust-search").value.trim().toLowerCase();
+      const list = customers.filter(c => {
+        if (!q) return true;
+        return `${c.id} ${c.name} ${c.business} ${c.city} ${c.phone} ${c.gstin} ${c.segment}`.toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById("custs-tbody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--ink-muted);">No matching customers found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(c => {
+        const cOrders = orders.filter(o => (o.customerId === c.id || o.phone === c.phone) && o.status !== "Cancelled");
+        const spend = cOrders.reduce((s, o) => s + Number(o.grandTotal || 0), 0);
+        return `
+          <tr>
+            <td><strong>${c.id}</strong></td>
+            <td>
+              <div style="font-weight:600; color:var(--brand-dark);">${c.business}</div>
+              <div style="font-size:12px; color:var(--ink-muted);">${c.name}</div>
+            </td>
+            <td style="font-size:12.5px;">${c.segment}</td>
+            <td style="font-size:12.5px;"><div>${c.phone}</div><div style="color:var(--ink-muted);">${c.email || "—"}</div></td>
+            <td style="font-size:12.5px;"><div>${c.city}</div><div style="color:var(--ink-muted);">${c.gstin || "No GSTIN"}</div></td>
+            <td><span class="badge badge-gray">${c.creditTerms}</span></td>
+            <td class="num">${cOrders.length}</td>
+            <td class="num"><strong>${svFormatINR(spend)}</strong></td>
+            <td class="no-print" style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="editCustomer('${c.id}')">Edit</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openAddCustomer() {
+      document.getElementById("cust-modal-title").textContent = "Add Customer";
+      document.getElementById("cust-form").reset();
+      document.getElementById("cm-id").value = "";
+      document.getElementById("cm-city").value = "Mumbai";
+      openModal("cust-modal");
+    }
+
+    function editCustomer(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("cust-modal-title").textContent = "Edit Customer";
+      document.getElementById("cm-id").value = c.id;
+      document.getElementById("cm-name").value = c.name || "";
+      document.getElementById("cm-business").value = c.business || "";
+      document.getElementById("cm-phone").value = c.phone || "";
+      document.getElementById("cm-email").value = c.email || "";
+      document.getElementById("cm-segment").value = c.segment || "General B2B";
+      document.getElementById("cm-city").value = c.city || "";
+      document.getElementById("cm-gstin").value = c.gstin || "";
+      document.getElementById("cm-terms").value = c.creditTerms || "Advance";
+      document.getElementById("cm-notes").value = c.notes || "";
+      openModal("cust-modal");
+    }
+
+    document.getElementById("btn-add-cust").addEventListener("click", openAddCustomer);
+    document.getElementById("btn-add-cust-top").addEventListener("click", openAddCustomer);
+
+    document.getElementById("cust-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = document.getElementById("cm-id").value;
+      const obj = {
+        id: id || "CUST-" + String(customers.length + 1).padStart(3, "0"),
+        name: document.getElementById("cm-name").value.trim(),
+        business: document.getElementById("cm-business").value.trim(),
+        phone: document.getElementById("cm-phone").value.trim(),
+        email: document.getElementById("cm-email").value.trim(),
+        segment: document.getElementById("cm-segment").value,
+        city: document.getElementById("cm-city").value.trim(),
+        gstin: document.getElementById("cm-gstin").value.trim(),
+        creditTerms: document.getElementById("cm-terms").value,
+        notes: document.getElementById("cm-notes").value.trim()
+      };
+      if (id) {
+        const idx = customers.findIndex(x => x.id === id);
+        if (idx >= 0) customers[idx] = obj;
+      } else {
+        customers.push(obj);
+      }
+      svSaveCustomers(customers);
+      closeModal("cust-modal");
+      renderKPIs();
+      renderCustomers();
+      svToast(`Saved customer: ${obj.business}`);
+    });
+
+    // Filters
+    document.getElementById("ord-search").addEventListener("input", renderOrders);
+    document.getElementById("ord-status-filter").addEventListener("change", renderOrders);
+    document.getElementById("ord-pay-filter").addEventListener("change", renderOrders);
+    document.getElementById("cust-search").addEventListener("input", renderCustomers);
+
+    // Exports
+    document.getElementById("btn-export-orders").addEventListener("click", () => {
+      const rows = [["Order ID", "Date", "Delivery", "Business", "Customer", "Phone", "City", "Items", "Subtotal", "GST", "Grand Total", "Est Profit", "Status", "Payment", "Terms"]];
+      orders.forEach(o => rows.push([o.id, o.date, o.deliveryDate, o.business, o.customerName, o.phone, o.city, (o.items || []).length, o.subtotal, o.gstTotal, o.grandTotal, o.estProfit, o.status, o.paymentStatus, o.paymentTerms]));
+      svDownloadCSV("shital-venture-orders.csv", rows);
+    });
+    document.getElementById("btn-export-custs").addEventListener("click", () => {
+      const rows = [["ID", "Business", "Contact", "Segment", "Phone", "Email", "City", "GSTIN", "Payment Mode", "Notes"]];
+      customers.forEach(c => rows.push([c.id, c.business, c.name, c.segment, c.phone, c.email, c.city, c.gstin, c.creditTerms, c.notes]));
+      svDownloadCSV("shital-venture-customers.csv", rows);
+    });
+
+    // Profit Calculator
+    function updateCalc() {
+      const cust = Number(document.getElementById("calc-cust").value) || 0;
+      const aov = Number(document.getElementById("calc-aov").value) || 0;
+      const freq = Number(document.getElementById("calc-freq").value) || 0;
+      const margin = Number(document.getElementById("calc-margin").value) || 0;
+      const cost = Number(document.getElementById("calc-cost").value) || 0;
+      const rev = cust * aov * freq;
+      const gp = rev * (margin / 100);
+      const np = gp - cost;
+      document.getElementById("calc-rev").textContent = svFormatINR(rev);
+      document.getElementById("calc-gp").textContent = svFormatINR(gp);
+      document.getElementById("calc-np").textContent = svFormatINR(np);
+      document.getElementById("calc-np").style.color = np >= 0 ? "var(--green)" : "var(--red)";
+    }
+    ["calc-cust", "calc-aov", "calc-freq", "calc-margin", "calc-cost"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateCalc);
+    });
+
+    renderKPIs();
+    renderOrders();
+    renderCustomers();
+    updateCalc();
+  </script>
+</body>
+</html>
