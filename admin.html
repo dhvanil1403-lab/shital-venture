@@ -467,12 +467,18 @@
       if (sb) {
         const btn = document.getElementById("adm-save-rates");
         btn.disabled = true;
+        const failed = [];
         for (const u of updates) {
-          await sb.from("products").update({ rate: u.rate, gst_pct: u.gst_pct, margin_pct: u.margin_pct, image_url: u.image_url, updated_at: new Date().toISOString() }).eq("sku", u.sku);
+          const { error } = await sb.from("products").update({ rate: u.rate, gst_pct: u.gst_pct, margin_pct: u.margin_pct, image_url: u.image_url, updated_at: new Date().toISOString() }).eq("sku", u.sku);
+          if (error) failed.push(`${u.sku}: ${error.message}`);
         }
         btn.disabled = false;
         await loadAllAdminData();
-        svToast(`Saved ${updates.length} live product update(s) in Supabase!`);
+        if (failed.length) {
+          svToast("Save failed: " + failed[0]);
+        } else {
+          svToast(`Saved ${updates.length} live product update(s) in Supabase!`);
+        }
       }
     });
 
