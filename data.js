@@ -491,7 +491,7 @@ function svFormatINR(val) {
 }
 
 function svCatImg(id) {
-  return `images/${id}.jpg?v=8`;
+  return `images/${id}.jpg?v=9`;
 }
 
 function svTagBadge(tag) {
